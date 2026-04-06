@@ -30,6 +30,7 @@ export interface SenderGroup {
   unreadMessageIds: string[];
   unsubscribeLink: string | null;
   unsubscribeMailto: string | null;
+  unsubscribePost: string | null;
   category: 'newsletter' | 'promotional' | 'spam' | 'legitimate' | 'unknown';
   status: 'pending' | 'read' | 'deleted' | 'unsubscribed' | 'kept';
 }

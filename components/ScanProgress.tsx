@@ -70,6 +70,7 @@ export default function ScanProgress() {
             unreadMessageIds: [],
             unsubscribeLink: httpLink,
             unsubscribeMailto: mailtoLink,
+            unsubscribePost: unsubPost,
             category: 'unknown',
             status: 'pending',
           });
@@ -84,7 +85,7 @@ export default function ScanProgress() {
         }
         if (!group.unsubscribeLink && httpLink) group.unsubscribeLink = httpLink;
         if (!group.unsubscribeMailto && mailtoLink) group.unsubscribeMailto = mailtoLink;
-        if (!group.unsubscribePost && unsubPost) (group as SenderGroup & { unsubscribePost?: string }).unsubscribePost = unsubPost;
+        if (!group.unsubscribePost && unsubPost) group.unsubscribePost = unsubPost;
       }
 
       const groups = Array.from(map.values());

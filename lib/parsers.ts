@@ -15,7 +15,10 @@ export function parseUnsubscribeHeader(header: string): {
   httpLink: string | null;
   mailtoLink: string | null;
 } {
-  const tokens = [...header.matchAll(/<([^>]+)>/g)].map((m) => m[1]);
+  const tokens: string[] = [];
+  const re = /<([^>]+)>/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(header)) !== null) tokens.push(match[1]);
   let httpLink: string | null = null;
   let mailtoLink: string | null = null;
 
