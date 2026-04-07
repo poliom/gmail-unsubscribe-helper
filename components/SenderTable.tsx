@@ -9,6 +9,7 @@ import StatsBar from './StatsBar';
 import FilterBar from './FilterBar';
 import SenderRow from './SenderRow';
 import BulkActionBar from './BulkActionBar';
+import CreateRuleModal from './CreateRuleModal';
 
 export default function SenderTable() {
   const { token, senders, setSenders, setScanStatus, selectedSenderIds, setSelectedSenderIds } = useApp();
@@ -20,6 +21,7 @@ export default function SenderTable() {
   const [sortField, setSortField] = useState<SortField>('unreadCount');
   const [sortDir, setSortDir] = useState<SortDirection>('desc');
   const [toast, setToast] = useState('');
+  const [showRuleModal, setShowRuleModal] = useState(false);
 
   const visible = useMemo(() => {
     let list = senders.filter((s) => s.status !== 'deleted' && s.status !== 'kept');
@@ -111,6 +113,16 @@ export default function SenderTable() {
     setSelectedSenderIds(new Set());
   }
 
+  function handleRuleDone(labelName: string, affectedCount: number) {
+    setShowRuleModal(false);
+    setSelectedSenderIds(new Set());
+    showToast(
+      affectedCount > 0
+        ? `Rule created: "${labelName}" — ${affectedCount} emails labelled`
+        : `Rule created for label "${labelName}"`
+    );
+  }
+
   function handleRescan() {
     setScanStatus('idle');
     router.push('/scan');
@@ -194,7 +206,17 @@ export default function SenderTable() {
         onMarkRead={handleBulkMarkRead}
         onDelete={handleBulkDelete}
         onKeep={handleBulkKeep}
+        onCreateRule={() => setShowRuleModal(true)}
       />
+
+      {showRuleModal && (
+        <CreateRuleModal
+          token={token!}
+          senders={selected}
+          onClose={() => setShowRuleModal(false)}
+          onDone={handleRuleDone}
+        />
+      )}
 
       {toast && (
         <div className="fixed bottom-6 right-6 bg-gray-800 text-white text-sm px-4 py-3 rounded-lg shadow-xl border border-gray-700">

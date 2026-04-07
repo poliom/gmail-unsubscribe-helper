@@ -6,9 +6,10 @@ interface Props {
   onMarkRead: () => void;
   onDelete: () => void;
   onKeep: () => void;
+  onCreateRule: () => void;
 }
 
-export default function BulkActionBar({ selectedCount, affectedEmails, onMarkRead, onDelete, onKeep }: Props) {
+export default function BulkActionBar({ selectedCount, affectedEmails, onMarkRead, onDelete, onKeep, onCreateRule }: Props) {
   if (selectedCount === 0) return null;
 
   return (
@@ -18,6 +19,12 @@ export default function BulkActionBar({ selectedCount, affectedEmails, onMarkRea
         <span className="font-semibold text-white">{affectedEmails}</span> emails affected
       </span>
       <div className="w-px h-5 bg-gray-600" />
+      <button
+        onClick={onCreateRule}
+        className="text-sm bg-purple-700 hover:bg-purple-600 text-white px-3 py-1.5 rounded-lg transition-colors"
+      >
+        Create rule
+      </button>
       <button
         onClick={onMarkRead}
         className="text-sm bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg transition-colors"

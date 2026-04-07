@@ -98,6 +98,72 @@ export async function moveToTrash(token: string, ids: string[]): Promise<void> {
   }
 }
 
+export interface GmailLabel {
+  id: string;
+  name: string;
+  type: 'system' | 'user';
+}
+
+export async function listLabels(token: string): Promise<GmailLabel[]> {
+  const data = await gmailFetch(token, '/labels');
+  return (data.labels ?? []) as GmailLabel[];
+}
+
+export async function createLabel(token: string, name: string): Promise<GmailLabel> {
+  return gmailFetch(token, '/labels', {
+    method: 'POST',
+    body: JSON.stringify({
+      name,
+      labelListVisibility: 'labelShow',
+      messageListVisibility: 'show',
+    }),
+  });
+}
+
+export async function getOrCreateLabel(token: string, name: string): Promise<GmailLabel> {
+  const labels = await listLabels(token);
+  const existing = labels.find((l) => l.name.toLowerCase() === name.toLowerCase());
+  if (existing) return existing;
+  return createLabel(token, name);
+}
+
+export async function createSenderFilter(
+  token: string,
+  fromEmail: string,
+  labelId: string,
+  skipInbox: boolean
+): Promise<void> {
+  await gmailFetch(token, '/settings/filters', {
+    method: 'POST',
+    body: JSON.stringify({
+      criteria: { from: fromEmail },
+      action: {
+        addLabelIds: [labelId],
+        removeLabelIds: skipInbox ? ['INBOX'] : [],
+      },
+    }),
+  });
+}
+
+export async function applyLabelToMessages(
+  token: string,
+  messageIds: string[],
+  labelId: string,
+  skipInbox: boolean
+): Promise<void> {
+  for (let i = 0; i < messageIds.length; i += 1000) {
+    const chunk = messageIds.slice(i, i + 1000);
+    await gmailFetch(token, '/messages/batchModify', {
+      method: 'POST',
+      body: JSON.stringify({
+        ids: chunk,
+        addLabelIds: [labelId],
+        removeLabelIds: skipInbox ? ['INBOX'] : [],
+      }),
+    });
+  }
+}
+
 export async function fetchAllIdsFromSender(token: string, email: string): Promise<string[]> {
   const ids: string[] = [];
   let pageToken: string | undefined;
