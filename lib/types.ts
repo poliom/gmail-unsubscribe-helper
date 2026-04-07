@@ -28,6 +28,7 @@ export interface SenderGroup {
   totalCount: number;
   messageIds: string[];
   unreadMessageIds: string[];
+  subjects: string[];
   unsubscribeLink: string | null;
   unsubscribeMailto: string | null;
   unsubscribePost: string | null;

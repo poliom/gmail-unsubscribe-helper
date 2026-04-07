@@ -68,6 +68,7 @@ export default function ScanProgress() {
             totalCount: 0,
             messageIds: [],
             unreadMessageIds: [],
+            subjects: [],
             unsubscribeLink: httpLink,
             unsubscribeMailto: mailtoLink,
             unsubscribePost: unsubPost,
@@ -79,6 +80,8 @@ export default function ScanProgress() {
         const group = map.get(key)!;
         group.totalCount++;
         group.messageIds.push(msg.id);
+        const subject = msg.headers['Subject'] ?? '(no subject)';
+        group.subjects.push(subject);
         if (isUnread) {
           group.unreadCount++;
           group.unreadMessageIds.push(msg.id);

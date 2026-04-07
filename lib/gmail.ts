@@ -45,10 +45,11 @@ export async function fetchMessageMetadata(
   token: string,
   id: string
 ): Promise<{ id: string; headers: Record<string, string>; labelIds: string[] }> {
-  const params = new URLSearchParams({
-    format: 'metadata',
-    metadataHeaders: 'From,Subject,List-Unsubscribe,List-Unsubscribe-Post',
-  });
+  const params = new URLSearchParams({ format: 'metadata' });
+  params.append('metadataHeaders', 'From');
+  params.append('metadataHeaders', 'Subject');
+  params.append('metadataHeaders', 'List-Unsubscribe');
+  params.append('metadataHeaders', 'List-Unsubscribe-Post');
   const data = await gmailFetch(token, `/messages/${id}?${params}`);
   const headers: Record<string, string> = {};
   for (const h of data.payload?.headers ?? []) {
